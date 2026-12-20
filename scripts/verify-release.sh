@@ -222,7 +222,9 @@ resolve_dir() {
 }
 
 # collect_binaries fills the binaries array with soroauth-<os>-<arch>[.exe]
-# files, excluding the SBOMs, bundles and bookkeeping files next to them.
+# files, excluding the SBOMs, bundles, release tarballs and bookkeeping files
+# next to them. The tarballs are Homebrew/Nix packaging inputs (soroauth-*.tar.gz),
+# not direct binaries to verify.
 collect_binaries() {
   [ -d "$dir" ] || die "$dir is not a directory"
   local f name
@@ -230,7 +232,7 @@ collect_binaries() {
     [ -f "$f" ] || continue
     name="$(basename "$f")"
     case "$name" in
-      *.sigstore.json | *.spdx.json | *.json | *.txt | *.1) continue ;;
+      *.tar.gz | *.sigstore.json | *.spdx.json | *.json | *.txt | *.1) continue ;;
     esac
     binaries+=("$f")
   done
