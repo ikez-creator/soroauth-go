@@ -39,8 +39,9 @@ the section that explains it.
       resolves, what you changed, and how you verified it. A space-separated
       list (`Closes #1 #2`) links only the first issue, and a closing line added
       after the pull request is merged closes nothing, so write them before the
-      merge — otherwise an issue the work delivered stays open. Two checks gate
-      the merge: `vet and test` and `golden vectors are reproducible`.
+      merge — otherwise an issue the work delivered stays open. Four checks gate
+      the merge: `vet and test`, `golden vectors are reproducible`,
+      `contracts build and test`, and `supply chain scan`.
 - [ ] **10. If the work turned out larger than its complexity label**, say so on
       the issue rather than absorbing it silently.
 
@@ -73,7 +74,8 @@ manifest's terms and classification vocabulary are defined as follows:
 - **`requires`**: Names tools whose absence skips the job with that reason.
 - **`skip`**: Explains why a whole job or step cannot run on a developer
   machine. **Rule:** Never add a `skip` to make a failing check go away; a skip
-  is only for what a laptop cannot do.
+  is only for work a laptop cannot perform or cannot evaluate (for example, a
+  condition that depends on a GitHub event).
 - **`os`**: Limits a job to the listed `GOOS` values (CI runs on Linux). On any
   other host, the job is reported as skipped with that reason.
 - **`steps`**: Classifies single steps by name with exactly one of:
@@ -88,6 +90,27 @@ manifest's terms and classification vocabulary are defined as follows:
 Actions that only set a runner up are listed under `plumbing`; any other action
 in a runnable job must be classified because an action cannot be executed
 locally.
+
+## Pull request checks
+
+A pull request reports two workflows: `ci.yml` and `security.yml`. The branch
+ruleset requires exactly four jobs:
+
+| Required check                    | Workflow / job                  |
+| --------------------------------- | ------------------------------- |
+| `vet and test`                    | `ci.yml` / `build`              |
+| `golden vectors are reproducible` | `ci.yml` / `golden-drift`       |
+| `contracts build and test`        | `ci.yml` / `contracts`          |
+| `supply chain scan`               | `security.yml` / `supply-chain` |
+
+Everything else on a pull request is advisory: the remaining jobs in `ci.yml`
+(including the path-filtered browser, deploy, OpenAPI and Terraform jobs, which
+run when their changed-path filter matches) and `security.yml` (CodeQL,
+dependency review, spellcheck, internal/external links, advisory scan, secret
+scan, and main health). Advisory jobs can fail without blocking merge unless the
+branch ruleset is changed, but their rows remain visible even when a path filter
+skips their work. Other workflows are scheduled, manual, push-only, or
+release-only and do not run on pull requests.
 
 ## Setup
 

@@ -6,17 +6,12 @@
   "measurement": "Initial conservative ceiling 1800s set 2026-11-25 from observed PR workflow wall-clock durations; audited 2026-12-20 with recent successful PR critical-path measurements around 197s and 195s, so the ceiling is retained with 120s noise slack (1920s enforced). Every subsequent PR measurement is recorded on the ci-runtime-history branch.",
   "included": [
     "ci.yml",
-    "security.yml",
-    "spellcheck.yml",
-    "links.yml"
+    "security.yml"
   ],
   "excluded": {
-    "advisory-scanning.yml": "advisory scan; reports dependency advisories and is not a required check, so it does not gate the pull-request critical path",
     "branch-protection-drift.yml": "scheduled/manual workflow; compares the live ruleset against the committed policy and does not gate PRs",
     "ci-action.yml": "path-filtered or push-only advisory workflow; does not gate every PR",
     "ci-adapters.yml": "path-filtered or push-only advisory workflow; does not gate every PR",
-    "ci-browser-offline.yml": "path-filtered PR workflow; excluded from always-on PR budget by design",
-    "ci-deploy.yml": "path-filtered PR workflow; excluded from always-on PR budget by design",
     "ci-devcontainer.yml": "path-filtered or push-only advisory workflow; does not gate every PR",
     "ci-freighter.yml": "path-filtered or push-only advisory workflow; does not gate every PR",
     "ci-go.yml": "push-only advisory workflow; coverage/fuzz/bench are not PR gates",
@@ -24,7 +19,6 @@
     "ci-image.yml": "path-filtered or push-only advisory workflow; does not gate every PR",
     "ci-jvm.yml": "path-filtered or push-only advisory workflow; does not gate every PR",
     "ci-node.yml": "path-filtered or push-only advisory workflow; does not gate every PR",
-    "ci-openapi.yml": "path-filtered PR workflow; excluded from always-on PR budget by design",
     "ci-otel-example.yml": "path-filtered or push-only advisory workflow; does not gate every PR",
     "ci-packaging.yml": "release-gated/scheduled packaging verification: installs the published release through Homebrew and Nix and does not gate pull requests",
     "ci-parity.yml": "path-filtered or push-only advisory workflow; does not gate every PR",
@@ -41,8 +35,6 @@
     "release.yml": "release workflow; runs on tags/manual dispatch, not PRs",
     "reproducible.yml": "scheduled/manual release verification workflow; not a PR gate",
     "rpc-drift.yml": "scheduled/manual weekly RPC replay; reports testnet drift and does not gate PRs",
-    "secret-scanning.yml": "advisory scan over full history; reports findings and is not a required check",
-    "terraform.yml": "path-filtered PR workflow; excluded from always-on PR budget by design",
     "verify-release.yml": "manual release verification workflow; not a PR gate",
     "vulnerability-scan.yml": "scheduled/manual workflow; scans artifacts already published to their registries and does not gate PRs",
     "wallet-conformance.yml": "scheduled/manual weekly wallet conformance run; reports drift and does not gate PRs"

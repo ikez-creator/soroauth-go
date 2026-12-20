@@ -77,19 +77,8 @@ output "service_endpoint" {
 
 ## CI
 
-`.github/workflows/terraform.yml` runs on every pull request that touches
-`terraform/**`:
-
-- `terraform init -backend=false -lockfile=readonly` resolves the provider from
-  the committed `.terraform.lock.hcl` and refuses any lockfile change.
-- `terraform validate` and `terraform fmt -check -recursive` check the module.
-- An offline `terraform plan` runs against a temporary provider override with
-  placeholder values and metadata/shared-config access disabled. The workflow
-  accepts no cloud credentials.
-- A negative control adds a temporary invalid resource argument and requires
-  Terraform to reject it.
-
-The job prints the pinned Terraform and AWS provider versions. No
+The `terraform` job in `.github/workflows/ci.yml` runs `terraform validate` and
+`terraform fmt -check` on every pull request that touches `terraform/**`. No
 `terraform apply` runs in CI; deployment requires explicit credentials in a
 dedicated environment.
 

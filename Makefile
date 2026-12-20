@@ -44,7 +44,7 @@ FUZZTIME ?= 30s
 SOAKTIME ?= 2m
 
 # Internal targets: help check-index
-.PHONY: all help check-index ci-local ci-local-check fmt vet test coverage fuzz soak mutation build server man site md-check md-format vectors vectors-check demo-check diagrams diagrams-check e2e clean parity parity-rust host-probe differential wasm wasm-check wasi-check wasm-budget ts-test jvm-test jvm-native rust-test grpc-test grpc-check freighter-check openapi-test openapi-check action-test audit changelog-check
+.PHONY: all help check-index ci-local ci-local-check fmt vet test coverage fuzz soak mutation build server man site md-check md-format vectors vectors-check reproducible-check demo-check diagrams diagrams-check e2e clean parity parity-rust host-probe differential wasm wasm-check wasi-check wasm-budget ts-test jvm-test jvm-native rust-test grpc-test grpc-check freighter-check openapi-test openapi-check action-test audit changelog-check
 
 define CI_CHECK_INDEX
 Required: ci / vet and test
@@ -131,6 +131,7 @@ help:
 	@echo "  make site          build the browsable documentation site into _site/"
 	@echo "  make vectors       regenerate testdata/vectors from the pinned reference libraries"
 	@echo "  make vectors-check regenerate and fail if the committed vectors changed"
+	@echo "  make reproducible-check rebuild HEAD twice and fail if the checksums differ"
 	@echo "  make diagrams      render docs/diagrams/*.dot to the committed SVGs"
 	@echo "  make diagrams-check fail if the committed diagram SVGs have drifted"
 	@echo "  make demo-check    check the browser demo's logic against the pinned SDK"
@@ -308,7 +309,7 @@ vectors:
 	cd testdata/gen && $(NPM) ci && $(NODE) gen.mjs && $(NODE) gen-passkey.mjs
 
 vectors-check:
-	cd testdata/vectors && $(NPM) ci && $(NODE) gen.mjs && $(NODE) gen-passkey.mjs
+	cd testdata/gen && $(NPM) ci && $(NODE) gen.mjs && $(NODE) gen-passkey.mjs
 	@if ! git diff --exit-code -- testdata/vectors testdata/frozen; then \
 		echo; \
 		echo "The committed golden vectors differ from freshly generated ones, or"; \
@@ -324,6 +325,16 @@ vectors-check:
 # runs everything about it that does not, against the SDK copy testdata/gen
 # pins, so an API drift in the demo fails here instead of only in a browser.
 # Needs `cd testdata/gen && npm ci` first.
+# Local reproducibility smoke: build HEAD twice with the documented command and
+# compare the checksum lists. It takes the same deterministic inputs as
+# scripts/reproduce.sh, so any difference is a non-determinism bug.
+reproducible-check:
+	@tmp="$$(mktemp -d)"; trap 'rm -rf "$$tmp"' EXIT; \
+		scripts/reproduce.sh HEAD "$$tmp/one"; \
+		scripts/reproduce.sh HEAD "$$tmp/two"; \
+		diff -u "$$tmp/one/checksums.txt" "$$tmp/two/checksums.txt" && \
+		echo "rebuilt HEAD twice with identical checksums"
+
 demo-check:
 	$(NODE) examples/browser-passkey/app.test.mjs
 

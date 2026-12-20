@@ -8,6 +8,14 @@ this project adheres to
 
 ## [Unreleased]
 
+- Fix #807 and #810: clear Node and Rust gating advisories in the dependency
+  and supply-chain dependency gates. (#807, #810)
+
+- Make release builds reproducible and verify every published binary, wasm
+  artifact and container image from its tag; regenerate golden vectors in
+  release preflight; consolidate pull-request workflows into `ci.yml` and
+  `security.yml` and flag edited workflows that will not run on the pull
+  request. (#803, #804, #805, #806)
 - Classify the workflows and supply-chain SARIF steps added by the latest main
   merge for the CI runtime budget and `make ci-local`, and make the action's
   `verify.sh` portable to Bash 3.2 so its local tests pass. (#632, #635)

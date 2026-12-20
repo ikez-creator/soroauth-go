@@ -103,9 +103,9 @@
       "reason": "the Turnkey remote signer: response parsing and signing-refusal paths must fail closed"
     },
     "github.com/soroauth/soroauth-go/scripts/releasepreflight": {
-      "measured": 71.43,
-      "floor": 71.4,
-      "reason": "the release preflight: it refuses a release when the CHANGELOG, the vectors or any workflow on the tagged commit is wrong, so a gap here lets a bad release through"
+      "measured": 75.26,
+      "floor": 75.2,
+      "reason": "the release preflight: it refuses a release when the CHANGELOG, the vectors or any workflow on the tagged commit is wrong, so a gap here lets a bad release through. Re-measured 2026-12-20 at 75.26% with go1.26.3 after preflight gained golden-vector regeneration; the floor was raised from 71.4 to 75.2."
     },
     "github.com/soroauth/soroauth-go/scripts/changelog-check": {
       "measured": 28.5,

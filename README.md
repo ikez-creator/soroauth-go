@@ -1510,14 +1510,18 @@ Security reports go through [SECURITY.md](SECURITY.md), not the issue tracker.
 For questions and where to send each kind of report, see
 [SUPPORT.md](SUPPORT.md).
 
-The Markdown in this repository is link-checked by the
-[`links` workflow](.github/workflows/links.yml) and spell-checked by the
-[`spellcheck` workflow](.github/workflows/spellcheck.yml). Neither runs on pull
-requests, which carry only the three checks the branch ruleset requires: both
-run on push to `main`, on a weekly schedule, and on demand. A broken internal
-link or a typo is therefore caught one commit after it lands rather than one
-review before. External links are only reported, never failed, since a page
-moving elsewhere is not a regression here.
+Pull requests are reported by two workflows:
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) and
+[`.github/workflows/security.yml`](.github/workflows/security.yml). The branch
+ruleset requires exactly four checks: `vet and test`,
+`golden vectors are reproducible`, `contracts build and test`, and
+`supply chain scan`. Every other job on a pull request is advisory, including
+the moved path-filtered jobs in `ci.yml` and the link check, spellcheck, CodeQL,
+dependency review, advisory scan, and secret scan jobs in `security.yml`;
+skipped jobs still report a row so their result is visible. The Markdown link
+check (`links-internal`, with `links-external` reporting only on schedules and
+manual runs) and spellcheck (`spellcheck`) run on pull requests, on push to
+`main`, on a weekly schedule, and on demand.
 
 ## License
 

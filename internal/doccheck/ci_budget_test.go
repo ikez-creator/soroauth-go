@@ -78,7 +78,7 @@ func TestRuntimeBudgetClassifiesEveryWorkflow(t *testing.T) {
 		if kind == "excluded" && hasPullRequestTrigger(data) && !hasPathFilter(data) && !isAdvisoryOrManualByName(name) {
 			// Always-on PR workflows should be budgeted unless explicitly justified by policy.
 			// This is a guardrail; names below are known always-on PR workflows.
-			if name == "ci.yml" || name == "security.yml" || name == "spellcheck.yml" || name == "links.yml" {
+			if name == "ci.yml" || name == "security.yml" {
 				t.Fatalf("always-on PR workflow %s must not be excluded from runtime budget", name)
 			}
 		}
