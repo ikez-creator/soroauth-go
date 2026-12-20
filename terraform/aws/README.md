@@ -21,7 +21,7 @@ the Stellar RPC endpoint it reaches over HTTPS.
 
 ## Prerequisites
 
-- Terraform ≥ 1.9.0
+- Terraform ≥ 1.9.0 (CI pins Terraform 1.9.8 and AWS provider 5.100.0)
 - An ACM certificate in the target region for the internal ALB HTTPS listener
 - AWS credentials with permission to create VPCs, ECS clusters, IAM roles, ALBs,
   and CloudWatch log groups
@@ -47,20 +47,20 @@ output "service_endpoint" {
 
 ## Inputs
 
-| Name                 | Required | Default                 | Description                               |
-| -------------------- | -------- | ----------------------- | ----------------------------------------- |
-| `aws_region`         | yes      | —                       | AWS region (e.g. `us-east-1`)             |
-| `environment`        | yes      | —                       | Environment label for tags                |
-| `availability_zones` | yes      | —                       | At least two AZs in the region            |
-| `container_image`    | yes      | —                       | Full image URI                            |
-| `certificate_arn`    | yes      | —                       | ACM cert for the ALB HTTPS listener       |
-| `name_prefix`        | no       | `soroauth-verification` | Prefix for resource names (≤ 20 chars)    |
-| `vpc_cidr`           | no       | `10.0.0.0/16`           | VPC CIDR block                            |
-| `stellar_network`    | no       | `testnet`               | `testnet`, `public`, or a full passphrase |
-| `task_cpu`           | no       | `256`                   | Fargate CPU units                         |
-| `task_memory`        | no       | `512`                   | Fargate memory (MiB)                      |
-| `desired_count`      | no       | `1`                     | Running task count                        |
-| `log_retention_days` | no       | `30`                    | CloudWatch log retention                  |
+| Name                 | Required | Default           | Description                               |
+| -------------------- | -------- | ----------------- | ----------------------------------------- |
+| `aws_region`         | yes      | —                 | AWS region (e.g. `us-east-1`)             |
+| `environment`        | yes      | —                 | Environment label for tags                |
+| `availability_zones` | yes      | —                 | At least two AZs in the region            |
+| `container_image`    | yes      | —                 | Full image URI                            |
+| `certificate_arn`    | yes      | —                 | ACM cert for the ALB HTTPS listener       |
+| `name_prefix`        | no       | `soroauth-verify` | Prefix for resource names (≤ 20 chars)    |
+| `vpc_cidr`           | no       | `10.0.0.0/16`     | VPC CIDR block                            |
+| `stellar_network`    | no       | `testnet`         | `testnet`, `public`, or a full passphrase |
+| `task_cpu`           | no       | `256`             | Fargate CPU units                         |
+| `task_memory`        | no       | `512`             | Fargate memory (MiB)                      |
+| `desired_count`      | no       | `1`               | Running task count                        |
+| `log_retention_days` | no       | `30`              | CloudWatch log retention                  |
 
 ## Outputs
 
@@ -77,8 +77,19 @@ output "service_endpoint" {
 
 ## CI
 
-`.github/workflows/terraform.yml` runs `terraform validate` and
-`terraform fmt -check` on every pull request that touches `terraform/**`. No
+`.github/workflows/terraform.yml` runs on every pull request that touches
+`terraform/**`:
+
+- `terraform init -backend=false -lockfile=readonly` resolves the provider from
+  the committed `.terraform.lock.hcl` and refuses any lockfile change.
+- `terraform validate` and `terraform fmt -check -recursive` check the module.
+- An offline `terraform plan` runs against a temporary provider override with
+  placeholder values and metadata/shared-config access disabled. The workflow
+  accepts no cloud credentials.
+- A negative control adds a temporary invalid resource argument and requires
+  Terraform to reject it.
+
+The job prints the pinned Terraform and AWS provider versions. No
 `terraform apply` runs in CI; deployment requires explicit credentials in a
 dedicated environment.
 
